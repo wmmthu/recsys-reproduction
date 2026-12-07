@@ -24,10 +24,20 @@ class SeqRetriever(nn.Module):
         self.arch, self.loss, self.temp, self.maxlen = arch, loss, temp, maxlen
         self.item_emb = nn.Embedding(n_items + 1, d, padding_idx=0)
         nn.init.normal_(self.item_emb.weight, std=0.02)
+        self.register_buffer("sample_w", torch.ones(n_items + 1))  # negative-sampling weights (popularity)
+        self.register_buffer("logq", torch.zeros(n_items + 1))     # log sampling prob, for logQ correction
         if arch == "hstu":
             self.enc = HSTUEncoder(d, n_layers, heads, dropout, maxlen)
         else:
             self.enc = SASRecEncoder(d, n_layers, heads, dropout, maxlen)
+
+    def set_popularity(self, counts):
+        """Negatives are drawn ∝ (count)^0.75 (popularity), with a matching logQ correction so the sampled
+        softmax is an unbiased estimate of the full catalogue softmax (Yi et al. 2019)."""
+        w = torch.as_tensor(counts, dtype=torch.float32).clamp(min=0) ** 0.75
+        w[0] = 0.0
+        self.sample_w.copy_(w)
+        self.logq.copy_((w / w.sum()).clamp(min=1e-12).log())
 
     def encode(self, seq, ts, qts):
         valid = seq > 0
@@ -48,14 +58,14 @@ class SeqRetriever(nn.Module):
     def train_loss(self, seq, ts, qts, tgt, n_items):
         h = self.encode(seq, ts, qts)
         m = tgt > 0
-        if self.loss == "ce":  # sampled softmax: positive vs. K shared uniform negatives (cosine / temperature)
+        if self.loss == "ce":  # sampled softmax: popularity-sampled shared negatives + logQ correction
             hq = F.normalize(h[m], dim=-1)
             t = tgt[m]
-            neg = torch.randint(1, n_items + 1, (self.n_neg,))
-            pos_l = (hq * F.normalize(self.item_emb(t), dim=-1)).sum(-1, keepdim=True)
-            neg_l = hq @ F.normalize(self.item_emb(neg), dim=-1).T
+            neg = torch.multinomial(self.sample_w, self.n_neg, replacement=True)
+            pos_l = (hq * F.normalize(self.item_emb(t), dim=-1)).sum(-1, keepdim=True) / self.temp - self.logq[t].unsqueeze(1)
+            neg_l = hq @ F.normalize(self.item_emb(neg), dim=-1).T / self.temp - self.logq[neg].unsqueeze(0)
             neg_l = neg_l.masked_fill(neg.view(1, -1) == t.view(-1, 1), -1e9)  # remove accidental hits
-            lg = torch.cat([pos_l, neg_l], 1) / self.temp
+            lg = torch.cat([pos_l, neg_l], 1)
             return F.cross_entropy(lg, torch.zeros(len(t), dtype=torch.long))
         # original SASRec: one uniformly sampled negative per position, binary cross-entropy
         neg = torch.randint(1, n_items + 1, tgt.shape)
@@ -91,6 +101,10 @@ def train_seq_model(data, arch, loss, args):
     cfg.update(DEFAULTS[data.name]); cfg.update(args)
     model = SeqRetriever(data.n_items, arch, cfg["d"], cfg["n_layers"], cfg["heads"], cfg["dropout"],
                          cfg["maxlen"], loss, cfg["temp"], cfg["n_neg"])
+    counts = np.ones(data.n_items + 1)
+    for u in data.users:
+        np.add.at(counts, data.train_seq(u), 1.0)
+    model.set_popularity(counts)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], betas=(0.9, 0.98), weight_decay=cfg["wd"])
     rng = np.random.default_rng(0)
     val_users = rng.choice(data.users, min(4000, len(data.users)), replace=False)
