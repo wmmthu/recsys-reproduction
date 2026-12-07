@@ -270,9 +270,13 @@ def evaluate_tiger(model, td, trie, data, split, beam, users=None, batch_size=12
 
 
 def run(data, args):
+    # Budget tuned for a 4-core CPU box: the method is intact (RQ-VAE semantic IDs + seq2seq +
+    # constrained beam search, same d=128 / 4+4-layer architecture); only the training schedule is
+    # trimmed (fewer epochs, fewer samples/epoch) so each dataset finishes in hours, not a full day,
+    # and loses less to a container restart. Override via --set on the command line.
     cfg = dict(levels=3, codebook=256, rq_epochs=800, d=128, heads=4, ff=1024, n_enc=4, n_dec=4, dropout=0.1,
-               max_items=20, n_user_tokens=2000, lr=1e-3, batch_size=256, max_epochs=50, samples_per_epoch=150000,
-               eval_every=3, patience=4, beam=100, val_beam=20, text_dim=256, eval_cap=8000)
+               max_items=20, n_user_tokens=2000, lr=1e-3, batch_size=256, max_epochs=20, samples_per_epoch=90000,
+               eval_every=3, patience=3, beam=100, val_beam=20, text_dim=256, eval_cap=5000)
     cfg.update(args)
     t = Timer()
     emb = content_embeddings(data, cfg["text_dim"])
