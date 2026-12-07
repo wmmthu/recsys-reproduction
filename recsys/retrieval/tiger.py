@@ -8,6 +8,7 @@
 4. beam search constrained to valid semantic IDs (prefix trie)
 """
 import copy
+import os
 
 import numpy as np
 import torch
@@ -294,9 +295,26 @@ def run(data, args):
     val_users = rng.choice(data.users, min(2000, len(data.users)), replace=False)
     total_steps = cfg["max_epochs"] * (min(len(samp), cfg["samples_per_epoch"]) // cfg["batch_size"] + 1)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, cfg["lr"], total_steps=total_steps, pct_start=0.05)
-    best, best_state, bad = -1, None, 0
+    best, best_state, bad, start_ep = -1, None, 0, 1
+    # Disk checkpoint keyed to the dataset: TIGER on CPU runs for hours and the container can be
+    # recycled with no warning, so persist after every epoch and resume where we left off. The
+    # semantic IDs / vocab are deterministic from the seed, so the rebuilt model loads cleanly.
+    _root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    ckpt_dir = os.path.join(_root, "outputs", "ckpt"); os.makedirs(ckpt_dir, exist_ok=True)
+    ckpt_path = os.path.join(ckpt_dir, f"tiger_{data.name}.pt")
+    sig = [cfg["max_epochs"], cfg["samples_per_epoch"], cfg["d"], cfg["n_enc"], cfg["n_dec"], list(td.level_sizes)]
+    if os.path.exists(ckpt_path):
+        ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        if ck.get("sig") == sig:
+            model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
+            best, bad, best_state, start_ep = ck["best"], ck["bad"], ck["best_state"], ck["epoch"] + 1
+            rng.bit_generator.state = ck["rng"]
+            log(f"TIGER: resumed from checkpoint ep{ck['epoch']} (best NDCG@10={best:.4f}) -> continue ep{start_ep}")
+        else:
+            log("TIGER: checkpoint signature mismatch (config changed), starting fresh")
     log(f"TIGER: {len(samp)} training prefixes, vocab level sizes={td.level_sizes}")
-    for ep in range(1, cfg["max_epochs"] + 1):
+    ep = start_ep - 1
+    for ep in range(start_ep, cfg["max_epochs"] + 1):
         model.train()
         idx = rng.permutation(len(samp))[:cfg["samples_per_epoch"]]
         tot = 0.0
@@ -314,6 +332,7 @@ def run(data, args):
             opt.step(); sched.step()
             tot += loss.item() * len(us)
         msg = f"[TIGER] ep{ep} loss={tot / len(idx):.4f} ({t():.0f}s)"
+        stop = False
         if ep % cfg["eval_every"] == 0:
             v = evaluate_tiger(model, td, trie, data, "valid", cfg["val_beam"], users=val_users, ks=(10, 20))
             msg += f" valid NDCG@10={v['NDCG@10']:.4f} HR@10={v['HR@10']:.4f}"
@@ -322,9 +341,15 @@ def run(data, args):
             else:
                 bad += 1
                 if bad >= cfg["patience"]:
-                    log(msg); break
+                    stop = True
         log(msg)
-    model.load_state_dict(best_state)
+        torch.save({"sig": sig, "epoch": ep, "model": model.state_dict(), "opt": opt.state_dict(),
+                    "sched": sched.state_dict(), "best": best, "bad": bad, "best_state": best_state,
+                    "rng": rng.bit_generator.state}, ckpt_path)
+        if stop:
+            break
+    if best_state is not None:
+        model.load_state_dict(best_state)
     cfg.update(epochs_run=ep, params=sum(p.numel() for p in model.parameters()), level_sizes=td.level_sizes,
                content_emb="tfidf+svd" if "text" in data.items.columns else "stats+categorical")
     # beam search is costly: cap the final evaluation user set (a mean over several thousand users is stable)
@@ -333,5 +358,8 @@ def run(data, args):
         eu = np.random.default_rng(1).choice(eu, cfg["eval_cap"], replace=False)
         cfg["eval_users"] = int(len(eu))
     log(f"final evaluation with beam {cfg['beam']} on {len(eu)} users")
-    return (evaluate_tiger(model, td, trie, data, "valid", cfg["beam"], users=eu),
-            evaluate_tiger(model, td, trie, data, "test", cfg["beam"], users=eu), cfg)
+    valid_m = evaluate_tiger(model, td, trie, data, "valid", cfg["beam"], users=eu)
+    test_m = evaluate_tiger(model, td, trie, data, "test", cfg["beam"], users=eu)
+    if os.path.exists(ckpt_path):  # training finished: drop the resume checkpoint to free disk
+        os.remove(ckpt_path)
+    return valid_m, test_m, cfg
