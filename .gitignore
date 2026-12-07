@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/
+checkpoints/
+*.pt
+# MovieLens license forbids redistribution -> fetched by scripts/download_data.sh, never committed
+data/raw/ml-1m/
+data/processed/ml-1m/
+# full 95MB Beauty metadata (a filtered copy is committed)
+data/raw/amazon-beauty/meta_Beauty.json.gz
+*.part

@@ -1,0 +1,8 @@
+{
+  "name": "amazon-beauty",
+  "retrieval": {
+    "users": 22363,
+    "items": 12101,
+    "interactions": 198502
+  }
+}
