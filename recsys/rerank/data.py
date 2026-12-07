@@ -19,8 +19,10 @@ class RerankData:
     """A slate = a window of `slate_len` consecutive exposures of one user. We re-rank those candidates.
     Features: frozen DIN penultimate vector per candidate + base CTR score. Labels: click (+ extra labels)."""
 
-    def __init__(self, name, slate_len=10, maxlen=50, base_epochs=4, batch_size=1024):
+    def __init__(self, name, slate_len=10, maxlen=50, base_epochs=4, batch_size=1024,
+                 max_slates=(40000, 15000, 25000)):
         self.name, self.slate_len = name, slate_len
+        self.max_slates = max_slates  # (train, valid, test) caps to bound memory on the CPU box
         self.rd = RankingData(name, maxlen)
         self.tag = self._tag_lookup()
         self.base = self._train_base(base_epochs, batch_size)
@@ -81,6 +83,9 @@ class RerankData:
         if not slates:
             return None
         E = np.stack(slates)  # [n_slates, slate_len] event ids
+        cap = self.max_slates[split]
+        if len(E) > cap:  # subsample to bound frozen-feature memory (a few 10k slates is plenty)
+            E = E[np.random.default_rng(0).choice(len(E), cap, replace=False)]
         feats, scores = [], []
         for b in range(0, len(E), 256):
             bt = rd.batch(E[b:b + 256].reshape(-1))
