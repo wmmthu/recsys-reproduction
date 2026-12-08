@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "kuairand",
+  "model": "sasrec",
+  "metrics": {
+    "AUC": 0.760779284075239,
+    "GAUC": 0.6276280644743397,
+    "LogLoss": 0.5763883590698242
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 1024,
+    "max_epochs": 12,
+    "lr": 0.001,
+    "epochs_run": 7,
+    "params": 626985,
+    "model": "sasrec"
+  },
+  "time": "2026-12-08 05:08:13",
+  "valid": {
+    "AUC": 0.7749353440659585,
+    "GAUC": 0.6416833322960517,
+    "LogLoss": 0.5614092946052551
+  },
+  "train_time_s": 1657.4,
+  "data": {
+    "events": 1436609,
+    "items": 7583,
+    "pos_rate": 0.45965325832366943
+  }
+}
