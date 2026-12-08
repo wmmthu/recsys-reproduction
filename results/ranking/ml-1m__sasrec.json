@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "ml-1m",
+  "model": "sasrec",
+  "metrics": {
+    "AUC": 0.8255566035341743,
+    "GAUC": 0.7116428464960004,
+    "LogLoss": 0.512590765953064
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 512,
+    "max_epochs": 20,
+    "lr": 0.001,
+    "epochs_run": 11,
+    "params": 239977,
+    "model": "sasrec"
+  },
+  "time": "2026-12-08 06:41:02",
+  "valid": {
+    "AUC": 0.8159539048314709,
+    "GAUC": 0.6863430283656372,
+    "LogLoss": 0.5240408778190613
+  },
+  "train_time_s": 1657.8,
+  "data": {
+    "events": 1000209,
+    "items": 3883,
+    "pos_rate": 0.575160801410675
+  }
+}
