@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "kuairand",
+  "model": "din",
+  "metrics": {
+    "AUC": 0.7586897757111607,
+    "GAUC": 0.6404040391595134,
+    "LogLoss": 0.5769048929214478
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 1024,
+    "max_epochs": 12,
+    "lr": 0.001,
+    "epochs_run": 6,
+    "params": 621674,
+    "model": "din"
+  },
+  "time": "2026-12-08 04:19:48",
+  "valid": {
+    "AUC": 0.7700200407846415,
+    "GAUC": 0.6528543946518407,
+    "LogLoss": 0.5658639669418335
+  },
+  "train_time_s": 831.3,
+  "data": {
+    "events": 1436609,
+    "items": 7583,
+    "pos_rate": 0.45965325832366943
+  }
+}

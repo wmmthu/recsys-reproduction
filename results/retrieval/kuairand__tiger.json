@@ -1,0 +1,70 @@
+{
+  "track": "retrieval",
+  "dataset": "kuairand",
+  "model": "tiger",
+  "metrics": {
+    "HR@5": 0.0464,
+    "NDCG@5": 0.028330351367024748,
+    "HR@10": 0.0832,
+    "NDCG@10": 0.04021777544398972,
+    "HR@20": 0.1288,
+    "NDCG@20": 0.051585463883116196,
+    "HR@50": 0.2252,
+    "NDCG@50": 0.07055613786859026,
+    "MRR": 0.03465020030419941
+  },
+  "config": {
+    "levels": 3,
+    "codebook": 256,
+    "rq_epochs": 800,
+    "d": 128,
+    "heads": 4,
+    "ff": 1024,
+    "n_enc": 4,
+    "n_dec": 4,
+    "dropout": 0.1,
+    "max_items": 20,
+    "n_user_tokens": 2000,
+    "lr": 0.001,
+    "batch_size": 256,
+    "max_epochs": 28,
+    "samples_per_epoch": 50000,
+    "eval_every": 4,
+    "patience": 3,
+    "beam": 100,
+    "val_beam": 20,
+    "text_dim": 256,
+    "eval_cap": 5000,
+    "epochs_run": 28,
+    "params": 3369987,
+    "level_sizes": [
+      256,
+      256,
+      256,
+      3
+    ],
+    "content_emb": "stats+categorical",
+    "eval_users": 5000,
+    "seed": 42
+  },
+  "time": "2026-12-08 04:04:58",
+  "valid": {
+    "HR@5": 0.0512,
+    "NDCG@5": 0.03316397510640089,
+    "HR@10": 0.0866,
+    "NDCG@10": 0.044574169960813516,
+    "HR@20": 0.1326,
+    "NDCG@20": 0.05620882035049018,
+    "HR@50": 0.2262,
+    "NDCG@50": 0.07460838300238187,
+    "MRR": 0.03951267570864128
+  },
+  "train_time_s": 5910.3,
+  "data": {
+    "users": 22785,
+    "items": 5780,
+    "interactions": 640046,
+    "avg_len": 28.09067368883037,
+    "density": 0.004859978146856465
+  }
+}
