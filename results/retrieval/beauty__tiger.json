@@ -1,0 +1,70 @@
+{
+  "track": "retrieval",
+  "dataset": "beauty",
+  "model": "tiger",
+  "metrics": {
+    "HR@5": 0.0362,
+    "NDCG@5": 0.023770969651191298,
+    "HR@10": 0.0578,
+    "NDCG@10": 0.030800105852212538,
+    "HR@20": 0.0864,
+    "NDCG@20": 0.038019550263905556,
+    "HR@50": 0.1442,
+    "NDCG@50": 0.049443073261349536,
+    "MRR": 0.027147978259660675
+  },
+  "config": {
+    "levels": 3,
+    "codebook": 256,
+    "rq_epochs": 800,
+    "d": 128,
+    "heads": 4,
+    "ff": 1024,
+    "n_enc": 4,
+    "n_dec": 4,
+    "dropout": 0.1,
+    "max_items": 20,
+    "n_user_tokens": 2000,
+    "lr": 0.001,
+    "batch_size": 256,
+    "max_epochs": 28,
+    "samples_per_epoch": 50000,
+    "eval_every": 4,
+    "patience": 3,
+    "beam": 100,
+    "val_beam": 20,
+    "text_dim": 256,
+    "eval_cap": 5000,
+    "epochs_run": 28,
+    "params": 3381038,
+    "level_sizes": [
+      256,
+      256,
+      256,
+      46
+    ],
+    "content_emb": "tfidf+svd",
+    "eval_users": 5000,
+    "seed": 42
+  },
+  "time": "2026-12-08 00:09:59",
+  "valid": {
+    "HR@5": 0.0578,
+    "NDCG@5": 0.03775935005313093,
+    "HR@10": 0.0826,
+    "NDCG@10": 0.04577341732815237,
+    "HR@20": 0.1268,
+    "NDCG@20": 0.05690157469342676,
+    "HR@50": 0.1938,
+    "NDCG@50": 0.07007814628501884,
+    "MRR": 0.04036584281032493
+  },
+  "train_time_s": 14082.9,
+  "data": {
+    "users": 22363,
+    "items": 12101,
+    "interactions": 198502,
+    "avg_len": 8.876358270357287,
+    "density": 0.0007335227064174272
+  }
+}
