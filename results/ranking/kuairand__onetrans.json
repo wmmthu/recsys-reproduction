@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "kuairand",
+  "model": "onetrans",
+  "metrics": {
+    "AUC": 0.7599485085949952,
+    "GAUC": 0.6107341984855197,
+    "LogLoss": 0.5749225616455078
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 1024,
+    "max_epochs": 12,
+    "lr": 0.001,
+    "epochs_run": 6,
+    "params": 787241,
+    "model": "onetrans"
+  },
+  "time": "2026-12-08 06:00:48",
+  "valid": {
+    "AUC": 0.7715298594168856,
+    "GAUC": 0.6204296675620833,
+    "LogLoss": 0.563032865524292
+  },
+  "train_time_s": 1394.4,
+  "data": {
+    "events": 1436609,
+    "items": 7583,
+    "pos_rate": 0.45965325832366943
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "ml-1m",
+  "model": "dcn_din",
+  "metrics": {
+    "AUC": 0.8206459464863568,
+    "GAUC": 0.7156783685588289,
+    "LogLoss": 0.5157880187034607
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 512,
+    "max_epochs": 20,
+    "lr": 0.001,
+    "epochs_run": 6,
+    "params": 716994,
+    "model": "dcn_din"
+  },
+  "time": "2026-12-08 06:13:19",
+  "valid": {
+    "AUC": 0.8126121930392467,
+    "GAUC": 0.6923696250038132,
+    "LogLoss": 0.5248825550079346
+  },
+  "train_time_s": 386.9,
+  "data": {
+    "events": 1000209,
+    "items": 3883,
+    "pos_rate": 0.575160801410675
+  }
+}
