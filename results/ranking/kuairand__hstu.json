@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "kuairand",
+  "model": "hstu",
+  "metrics": {
+    "AUC": 0.761579029859654,
+    "GAUC": 0.6230474309236471,
+    "LogLoss": 0.5763153433799744
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 1024,
+    "max_epochs": 12,
+    "lr": 0.001,
+    "epochs_run": 7,
+    "params": 625333,
+    "model": "hstu"
+  },
+  "time": "2026-12-08 05:37:30",
+  "valid": {
+    "AUC": 0.7733253988823535,
+    "GAUC": 0.6346200600113003,
+    "LogLoss": 0.5640137791633606
+  },
+  "train_time_s": 1752.4,
+  "data": {
+    "events": 1436609,
+    "items": 7583,
+    "pos_rate": 0.45965325832366943
+  }
+}
