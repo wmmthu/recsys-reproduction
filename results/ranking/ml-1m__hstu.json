@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "ml-1m",
+  "model": "hstu",
+  "metrics": {
+    "AUC": 0.8236088358166282,
+    "GAUC": 0.7045230091620072,
+    "LogLoss": 0.5155519247055054
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 512,
+    "max_epochs": 20,
+    "lr": 0.001,
+    "epochs_run": 11,
+    "params": 238325,
+    "model": "hstu"
+  },
+  "time": "2026-12-08 07:06:57",
+  "valid": {
+    "AUC": 0.8145549390350171,
+    "GAUC": 0.679014028739945,
+    "LogLoss": 0.525749146938324
+  },
+  "train_time_s": 1551.6,
+  "data": {
+    "events": 1000209,
+    "items": 3883,
+    "pos_rate": 0.575160801410675
+  }
+}

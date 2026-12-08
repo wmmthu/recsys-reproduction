@@ -1,0 +1,36 @@
+{
+  "track": "ranking",
+  "dataset": "ml-1m",
+  "model": "onetrans",
+  "metrics": {
+    "AUC": 0.819159838229849,
+    "GAUC": 0.6887733375514494,
+    "LogLoss": 0.5175018310546875
+  },
+  "config": {
+    "d": 32,
+    "dropout": 0.1,
+    "patience": 2,
+    "wd": 1e-06,
+    "eval_sub": 60000,
+    "maxlen": 50,
+    "batch_size": 512,
+    "max_epochs": 20,
+    "lr": 0.001,
+    "epochs_run": 6,
+    "params": 407945,
+    "model": "onetrans"
+  },
+  "time": "2026-12-08 07:19:49",
+  "valid": {
+    "AUC": 0.8101016971834369,
+    "GAUC": 0.6615880726145991,
+    "LogLoss": 0.527656078338623
+  },
+  "train_time_s": 769.2,
+  "data": {
+    "events": 1000209,
+    "items": 3883,
+    "pos_rate": 0.575160801410675
+  }
+}
